@@ -1,59 +1,69 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# E-commerce Backend
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Laravel REST API for an e-commerce storefront and administration interface. The separate [React frontend](https://github.com/SaudipJana/ecommerce-frontend) consumes these endpoints.
 
-## About Laravel
+![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20)
+![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4)
+![Sanctum](https://img.shields.io/badge/Auth-Sanctum-3159cb)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Capabilities
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Customer registration, sign-in, account profile and order history.
+- Public catalog endpoints for products, categories, brands, featured items and latest products.
+- Administrative category, brand, product, product-image and order management.
+- Shipping charge and shipping settings endpoints.
+- Laravel Sanctum authentication and separate customer/admin role middleware.
+- Stripe payment-intent endpoint and image processing dependencies.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Architecture
 
-## Learning Laravel
+The route declarations in `routes/api.php` connect public and authenticated endpoints to customer and admin controllers. Models and migrations provide the database layer.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+```text
+React frontend → Laravel API → Controllers / role middleware → Database
+                          └→ Stripe payment integration
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Requirements
 
-## Laravel Sponsors
+PHP 8.2+, Composer, supported PHP database extensions and a database configured in Laravel. Node.js and npm are required if building the bundled Vite assets.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Local setup
 
-### Premium Partners
+```bash
+git clone https://github.com/SaudipJana/ecommerce-backend.git
+cd ecommerce-backend
+composer install
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Copy `.env.example` to `.env` (on PowerShell use `Copy-Item .env.example .env`; on macOS/Linux use `cp .env.example .env`). Configure your database in `.env`. For SQLite, ensure the configured database file exists. Review the seeder before running it, and never use development credentials in production.
 
-## Contributing
+```bash
+php artisan key:generate
+php artisan migrate
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+The usual local API base is `http://127.0.0.1:8000/api`. For payment experiments, set `STRIPE_SECRET_KEY` to your own Stripe test-mode secret in the backend environment. Never commit secrets.
 
-## Code of Conduct
+## API overview
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Access | Representative routes (under /api) |
+| --- | --- |
+| Public | GET /get-products, /get-product/{id}, /get-categories, /get-brands |
+| Public authentication | POST /register, /login, /admin/login |
+| Authenticated customer | POST /save-order, /create-payment-intent, /update-profile; GET /get-orders |
+| Authenticated admin | Resource routes /categories, /brands, /products; GET /orders; POST /orders/update/{id}, /save-shipping |
 
-## Security Vulnerabilities
+Use `php artisan route:list --path=api` to inspect the complete route list and HTTP methods.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Development checks
 
-## License
+```bash
+php artisan test
+vendor/bin/pint --test
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+These are available development commands, not verified test results. Before any public deployment, review authorization, payment integrity and webhook handling, upload validation, secrets, CORS and database configuration. This project is not presented as a production-ready payment system.
+
+[Frontend repository](https://github.com/SaudipJana/ecommerce-frontend) · [Developer profile](https://github.com/SaudipJana)
